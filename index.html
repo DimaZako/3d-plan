@@ -278,6 +278,46 @@ details.more .parts-box .row2{margin-top:0}
 /* ---------- history ---------- */
 .hist{display:grid;gap:14px}
 .st{display:grid;gap:20px}
+.tour{position:fixed;inset:0;z-index:70;display:grid;align-items:end;justify-items:center;background:rgba(5,6,10,.78);animation:tourIn .2s ease}
+.tour-card{width:min(460px,100%);max-height:100%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:14px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px;box-shadow:0 -20px 50px rgba(0,0,0,.5);touch-action:pan-y;outline:none;min-height:min(590px,100%);grid-template-rows:auto auto auto 1fr auto auto}
+@media (min-width:600px){.tour{align-items:center;padding:20px}.tour-card{border-radius:22px;border-bottom:1px solid var(--line)}}
+.tour-top{display:flex;justify-content:space-between;align-items:center}
+.tour-step{font:700 13px var(--font-num);color:var(--muted)}
+.tour-skip{appearance:none;background:none;border:0;color:var(--muted);font:700 14px var(--font-ui);min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tour-vis{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:184px;display:grid;align-content:center;gap:10px}
+.tour-card h2{margin:0;font-size:21px;font-weight:800;line-height:1.25}
+.tour-card p{margin:0;font-size:15px;line-height:1.55;color:var(--text);opacity:.88}
+.tour-dots{display:flex;justify-content:center;gap:6px}
+.tour-dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .2s,background .2s}
+.tour-dots i.on{width:22px;background:var(--accent)}
+.tour-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.tour-nav button{min-height:52px;border-radius:12px;font:800 15px var(--font-ui);cursor:pointer}
+.tour-next{appearance:none;border:0;background:var(--accent-strong);color:#fff}
+.tour-back{appearance:none;background:var(--surface-2);border:1px solid var(--line);color:var(--text)}
+body.tour-open{overflow:hidden}
+.tv-hello{display:grid;justify-items:center;gap:14px;color:var(--accent)}
+.tv-shifts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tv-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);font:700 13px var(--font-ui)}
+.tv-f,.tv-c{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--muted)}
+.tv-f b,.tv-c b{color:var(--text);font-family:var(--font-num)}
+.tv-f b{margin-left:auto}
+.tv-c em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--surface-2)}
+.tv-c em.ok{background:rgba(47,191,113,.14);color:#6ee3a1}
+.tv-c .tv-dim{opacity:.5}
+.tv-btn{margin-top:4px;min-height:40px;border-radius:10px;background:var(--accent-strong);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.tv-bars{display:grid;gap:14px}
+.tv-bars>div{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:12px;font-size:13px;font-weight:700;color:var(--muted)}
+.tv-bars .tbar{height:10px;border-radius:5px}
+.tv-fix{display:grid;gap:8px;justify-items:center}
+.tv-fix .hi-fix{margin:0;width:100%;min-height:48px;font-size:14px;cursor:default}
+.tv-arrow{color:var(--muted);font-size:18px;line-height:1}
+.tv-menu{display:grid;gap:4px}
+.tv-mh{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.tv-brand{font-weight:800;color:var(--accent)}
+.tv-burger{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:2px solid var(--accent);color:var(--text);font-size:16px}
+.tv-mi{padding:6px 4px;font-size:14px;font-weight:700}
+@keyframes tourIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tour{animation:none}.tour-dots i{transition:none}}
 .st-sec{display:grid;gap:10px}
 .st-sec h3{margin:0;font-size:15px;font-weight:800;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .st-sec h3 small{font-size:12px;font-weight:600;color:var(--muted)}
@@ -407,6 +447,7 @@ details.more .parts-box .row2{margin-top:0}
     <button type="button" class="mi" data-go="tasks"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Завдання <span class="count" id="tasksCount" hidden></span></button>
     <button type="button" class="mi" data-go="history"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Історія <span class="count" id="histCount" hidden></span></button>
     <button type="button" class="mi" data-go="stats"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V7M17 16v-7"/></svg>Статистика</button>
+    <button type="button" class="mi" data-tour><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.5M12 17h.01"/></svg>Як користуватися</button>
   </nav>
 </header>
 <div class="menu-backdrop" id="menuBackdrop" hidden></div>
@@ -744,7 +785,8 @@ function syncTg() {
   const sh = state.shown;
   let mode = '', text = '', color = '#7c3aed', tcolor = '#ffffff';
   const nSel = state.selected ? state.selected.size : 0;
-  if (state.menuOpen) mode = '';
+  if (state.tour != null) { mode = 'tour'; text = state.tour < TOUR.length - 1 ? 'Далі' : 'Почати'; }
+  else if (state.menuOpen) mode = '';
   else if (state.selecting) { mode = 'delsel'; text = nSel ? `Видалити вибрані (${nSel})` : 'Виберіть плани'; color = nSel ? '#ef5b5b' : '#3a4054'; }
   else if (state.reordering && state.view === 'tasks') { mode = 'reorder'; text = 'Готово'; }
   else if (state.view === 'form') { mode = 'calc'; text = 'Розрахувати'; }
@@ -762,7 +804,7 @@ function syncTg() {
     if (mode) tg.MainButton.setParams({ text, color, text_color: tcolor, is_active: mode !== 'delsel' || nSel > 0, is_visible: true });
     else tg.MainButton.hide();
   } catch {}
-  try { if (tgAt('6.1')) { if (state.view !== 'form' || state.editing || state.menuOpen || state.selecting || state.reordering) tg.BackButton.show(); else tg.BackButton.hide(); } } catch {}
+  try { if (tgAt('6.1')) { if (state.view !== 'form' || state.editing || state.menuOpen || state.selecting || state.reordering || state.tour != null) tg.BackButton.show(); else tg.BackButton.hide(); } } catch {}
 }
 function initTg() {
   if (!inTG) return;
@@ -779,12 +821,14 @@ function initTg() {
       else if (state.tgMode === 'fix') doAction('fix', { dataset: { n: String(state.tgN) } });
       else if (state.tgMode === 'delsel') confirmDeleteSelected();
       else if (state.tgMode === 'reorder') exitReorder();
+      else if (state.tgMode === 'tour') tourNext();
     });
   } catch {}
   try {
     if (tgAt('6.1')) tg.BackButton.onClick(() => {
       haptic('select');
-      if (state.menuOpen) closeMenu();
+      if (state.tour != null) tourBack();
+      else if (state.menuOpen) closeMenu();
       else if (state.selecting) exitSelect();
       else if (state.reordering) exitReorder();
       else if (state.editing) doAction('ed-cancel');
@@ -1750,6 +1794,121 @@ function renderHistory() {
     ${sel ? `<div class="selbar tg-dup"><span>Вибрано: ${n}</span><button type="button" class="btn-yes" data-delsel${n ? '' : ' disabled'}>Видалити</button></div>` : ''}
   </div>`;
 }
+
+/* ================= first-run guide =================
+   Shown once to someone who opens the bot without any plans; can be opened again from the menu. */
+const LS_TOUR = 'plan3d.tour.v1';
+const TOUR_CUBE = '<svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>';
+const TOUR = [
+  { t: 'Вітаємо в 3D План',
+    d: 'Бот рахує цикли друку на вашу зміну: коли закінчиться кожен друк, коли перезапускати й скільки циклів ви встигнете до кінця зміни.',
+    v: () => `<div class="tv-hello">${TOUR_CUBE}<div class="tv-shifts"><span class="tv-chip">${shiftIcon('day')}Денна 08:00–20:00</span><span class="tv-chip">${shiftIcon('night')}Нічна 20:00–08:00</span></div></div>` },
+  { t: 'Створіть план',
+    d: 'У «Новому плані» вкажіть назву, час друку одного циклу й норму перезапуску — скільки хвилин зазвичай іде, щоб зняти деталі й запустити друк знову. Старт ставиться на поточний час. Потім натисніть «Розрахувати».',
+    v: () => `<div class="tv-f"><span>Назва</span><b>Кріплення</b></div><div class="tv-f"><span>Час друку</span><b>1 г 43 хв</b></div><div class="tv-f"><span>Перезапуск</span><b>15 хв</b></div><div class="tv-f"><span>Старт</span><b>зараз</b></div><div class="tv-btn">Розрахувати</div>` },
+  { t: 'Усі цикли до кінця зміни',
+    d: 'Бот покаже кожен цикл. У залік вашої зміни йде все, що закінчиться до 19:00 вдень або до 07:00 вночі; пізніші цикли зараховуються наступній зміні. Галочка «Вирівняти під передачу зміни» підкаже, на скільки зсувати перезапуск.',
+    v: () => `<div class="tv-c"><span>№1</span><b>08:00 → 09:43</b><em class="ok">у заліку</em></div><div class="tv-c"><span>№2</span><b>09:58 → 11:41</b><em class="ok">у заліку</em></div><div class="tv-c tv-dim"><span>…</span></div><div class="tv-c"><span>№6</span><b>17:48 → 19:31</b><em>наступній зміні</em></div>` },
+  { t: 'Смужка на кожному завданні',
+    d: 'У «Завданнях» зібрані плани поточної зміни. Смужка на картці показує, що відбувається зараз: зелена — йде друк, жовта — перезапуск у межах норми, червона — норма перезапуску вже вийшла.',
+    v: () => `<div class="tv-bars"><div><span class="tbar print"><i style="width:62%"></i></span><span>друк</span></div><div><span class="tbar harvest"><i style="width:45%"></i></span><span>перезапуск</span></div><div><span class="tbar over"><i style="width:100%"></i></span><span>час вийшов</span></div></div>` },
+  { t: 'Перезапуск — однією галочкою',
+    d: 'Коли зняли деталі й запустили друк, натисніть галочку прямо на картці завдання. Бот запише фактичний час і перерахує наступні цикли. Помилились — «Скасувати» протягом 2 хвилин.',
+    v: () => `<div class="tv-fix"><div class="hi-fix is-over"><span class="hi-fix-box"></span><span class="hi-fix-t">Завершити перезапуск №3</span></div><span class="tv-arrow">↓</span><div class="hi-fix is-done"><span class="hi-fix-box">${IC.checkSm}</span><span class="hi-fix-t">Перезапуск №3 завершено о 07:39</span><small>Скасувати</small></div></div>` },
+  { t: 'Меню',
+    d: 'Натисніть на назву «3D План» або ☰ справа вгорі. Там «Новий план», «Завдання», «Історія» (зберігається 14 днів) і «Статистика» з вашими типовими часами друку й простою. Цю підказку можна відкрити знову в меню — «Як користуватися».',
+    v: () => `<div class="tv-menu"><div class="tv-mh"><span class="tv-brand">3D План</span><span class="tv-burger">☰</span></div><div class="tv-mi">Новий план</div><div class="tv-mi">Завдання</div><div class="tv-mi">Історія</div><div class="tv-mi">Статистика</div></div>` }
+];
+let tourEl = null;
+const tourCloud = () => typeof csCall === 'function' && typeof CS !== 'undefined' && CS;
+function markTourSeen() {
+  lsSet(LS_TOUR, 1);
+  if (tourCloud()) csCall('setItem', 'cfg_tour', '1').catch(() => {});
+}
+function openTour(i = 0) {
+  if (!tourEl) {
+    tourEl = document.createElement('div');
+    tourEl.className = 'tour';
+    tourEl._ret = document.activeElement;
+    tourEl.addEventListener('click', e => {
+      if (e.target.closest('[data-tnext]')) tourNext();
+      else if (e.target.closest('[data-tback]')) tourBack();
+      else if (e.target.closest('[data-tskip]')) closeTour();
+    });
+    tourEl.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); closeTour(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); tourNext(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); tourBack(true); }
+      else if (e.key === 'Enter' && e.target.classList.contains('tour-card')) { e.preventDefault(); tourNext(); }
+      else if (e.key === 'Tab') {
+        const f = [...tourEl.querySelectorAll('button')].filter(b => b.offsetParent);
+        if (!f.length) { e.preventDefault(); return; }
+        const first = f[0], last = f[f.length - 1], a = document.activeElement;
+        if (e.shiftKey && (a === first || !f.includes(a))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (a === last || !f.includes(a))) { e.preventDefault(); first.focus(); }
+      }
+    });
+    tourEl.addEventListener('pointerdown', e => { tourEl._p = [e.clientX, e.clientY]; });
+    tourEl.addEventListener('pointerup', e => {           // swipe left / right between steps
+      const p = tourEl && tourEl._p; if (!p) return; tourEl._p = null;
+      const dx = e.clientX - p[0], dy = e.clientY - p[1];
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) tourNext(); else tourBack(true); }
+    });
+    document.body.append(tourEl);
+  }
+  if (state.menuOpen) closeMenu();
+  state.tour = Math.max(0, Math.min(TOUR.length - 1, i));
+  document.body.classList.add('tour-open');
+  drawTour();
+}
+function drawTour() {
+  const i = state.tour, s = TOUR[i], last = i === TOUR.length - 1;
+  tourEl.innerHTML = `<div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourT" aria-describedby="tourD" tabindex="-1">
+    <div class="tour-top"><span class="tour-step">${i + 1} / ${TOUR.length}</span><button type="button" class="tour-skip" data-tskip>${last ? 'Закрити' : 'Пропустити'}</button></div>
+    <div class="tour-vis" aria-hidden="true">${s.v()}</div>
+    <h2 id="tourT">${s.t}</h2>
+    <p id="tourD">${s.d}</p>
+    <div class="tour-dots" aria-hidden="true">${TOUR.map((_, j) => `<i${j === i ? ' class="on"' : ''}></i>`).join('')}</div>
+    <div class="tour-nav tg-dup">${i ? '<button type="button" class="tour-back" data-tback>Назад</button>' : '<span></span>'}<button type="button" class="tour-next" data-tnext>${last ? 'Почати' : 'Далі'}</button></div>
+  </div>`;
+  if (typeof syncTg === 'function') syncTg();
+  tourEl.querySelector('.tour-card').focus({ preventScroll: true });
+}
+function tourNext() {
+  if (state.tour == null) return;
+  if (state.tour >= TOUR.length - 1) { closeTour(); return; }
+  state.tour++;
+  if (typeof haptic === 'function') haptic('select');
+  drawTour();
+}
+function tourBack(stay) {
+  if (state.tour == null) return;
+  if (state.tour === 0) { if (!stay) closeTour(); return; }
+  state.tour--;
+  if (typeof haptic === 'function') haptic('select');
+  drawTour();
+}
+function closeTour() {
+  if (state.tour == null) return;
+  state.tour = null;
+  markTourSeen();
+  document.body.classList.remove('tour-open');
+  const ret = tourEl && tourEl._ret;
+  if (tourEl) tourEl.remove();
+  tourEl = null;
+  if (typeof syncTg === 'function') syncTg();
+  if (ret && ret.focus && document.contains(ret)) ret.focus({ preventScroll: true });
+}
+async function maybeTour() {
+  if (lsGet(LS_TOUR, 0)) return;
+  for (let i = 0; i < 75 && store.loading; i++) await new Promise(r => setTimeout(r, 200));
+  if (state.tour != null || lsGet(LS_TOUR, 0)) return;
+  if (tourCloud()) { try { if ((await csCall('getItem', 'cfg_tour')) === '1') { lsSet(LS_TOUR, 1); return; } } catch {} }
+  if (store.plans.length) { markTourSeen(); return; }   // people who already use the bot are not interrupted
+  openTour(0);
+}
+el.menu.addEventListener('click', e => { if (e.target.closest('[data-tour]')) openTour(0); });
+setTimeout(maybeTour, 400);
 
 /* ================= personal statistics =================
    Per shift: printing time, idle time between a print end and the restart, the share of printing, credited cycles and parts.
