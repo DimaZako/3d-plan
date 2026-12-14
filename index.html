@@ -77,7 +77,8 @@ body.tg .tg-dup{display:none !important}
 @media (max-width:899px){
   body[data-view="result"] .col-form,
   body[data-view="history"] .col-form,
-  body[data-view="tasks"] .col-form{display:none}
+  body[data-view="tasks"] .col-form,
+  body[data-view="stats"] .col-form{display:none}
   body[data-view="form"] .col-main{display:none}
   .desk-only{display:none !important}
 }
@@ -276,6 +277,31 @@ details.more .parts-box .row2{margin-top:0}
 
 /* ---------- history ---------- */
 .hist{display:grid;gap:14px}
+.st{display:grid;gap:20px}
+.st-sec{display:grid;gap:10px}
+.st-sec h3{margin:0;font-size:15px;font-weight:800;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.st-sec h3 small{font-size:12px;font-weight:600;color:var(--muted)}
+.seg{display:inline-flex;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.seg-b{appearance:none;border:0;background:transparent;color:var(--muted);font:700 14px var(--font-ui);min-height:38px;padding:0 14px;border-radius:9px;cursor:pointer}
+.seg-b[aria-pressed="true"]{background:var(--accent-strong);color:#fff}
+.tile.st-now{border-color:rgba(47,191,113,.45)}
+.tile .v.v-good{color:#6ee3a1}
+.tile .v.v-warn{color:var(--harvest)}
+.tile .v.v-bad{color:#ff9a9a}
+.st-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.st-row{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:8px}
+.st-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.st-day{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-num);font-size:14px;font-weight:700}
+.st-util{font-family:var(--font-num);font-size:14px;font-weight:700;color:#6ee3a1}
+.st-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.08)}
+.st-bar .p{background:var(--green)}
+.st-bar .h{background:var(--harvest)}
+.st-nums{font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.st-nums b{color:var(--text);font-family:var(--font-num);font-weight:700}
+.st-live{color:#6ee3a1}
+.st-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+.st-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.st-note{margin:0;font-size:13px;color:var(--muted);line-height:1.55}
 .hist-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .hist-head h2{margin:0;font-size:24px;font-weight:800}
 .hist-head .hh{display:grid;gap:6px;min-width:0}
@@ -369,6 +395,7 @@ details.more .parts-box .row2{margin-top:0}
     <button type="button" class="mi" data-go="form"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Новий план</button>
     <button type="button" class="mi" data-go="tasks"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Завдання <span class="count" id="tasksCount" hidden></span></button>
     <button type="button" class="mi" data-go="history"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Історія <span class="count" id="histCount" hidden></span></button>
+    <button type="button" class="mi" data-go="stats"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V7M17 16v-7"/></svg>Статистика</button>
   </nav>
 </header>
 <div class="menu-backdrop" id="menuBackdrop" hidden></div>
@@ -751,7 +778,7 @@ function initTg() {
       else if (state.reordering) exitReorder();
       else if (state.editing) doAction('ed-cancel');
       else if (state.fixManual) { state.fixManual = false; rerender(); }
-      else if (state.view === 'history' || state.view === 'tasks') go('form');
+      else if (state.view === 'history' || state.view === 'tasks' || state.view === 'stats') go('form');
       else doAction('back');
     });
   } catch {}
@@ -884,9 +911,9 @@ function loadDraft() {
 function render() { renderView(); syncTg(); }
 function renderView() {
   document.body.dataset.view = state.view;
-  const list = state.view === 'history' || state.view === 'tasks';
+  const list = state.view === 'history' || state.view === 'tasks' || state.view === 'stats';
   const section = state.view === 'result' ? (state.openedFrom === 'new' ? 'form' : state.openedFrom) : state.view;
-  el.secName.textContent = '· ' + ({ form: 'Новий', tasks: 'Завдання', history: 'Історія' }[section] || 'Новий');
+  el.secName.textContent = '· ' + ({ form: 'Новий', tasks: 'Завдання', history: 'Історія', stats: 'Статистика' }[section] || 'Новий');
   el.menu.querySelectorAll('.mi').forEach(b => { const on = b.dataset.go === section; b.classList.toggle('is-active', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
   el.history.hidden = !list;
   el.result.hidden = list;
@@ -1659,6 +1686,7 @@ function renderHistory() {
   setCount(el.tasksCount, tasks.length);
   setCount(el.histCount, hist.length);
   if (el.history.hidden) return;
+  if (state.view === 'stats') { renderStats(); return; }
   const kind = state.view === 'tasks' ? 'tasks' : 'history';
   const items = kind === 'tasks' ? tasks : hist;
   const sel = state.selecting === kind;
@@ -1708,6 +1736,113 @@ function renderHistory() {
     <div class="hist-head"><div class="hh"><h2>${title}</h2><span class="store-note">${sub}</span>${note}</div>${tools}</div>
     ${items.length ? `<ul class="hist-list">${cards}</ul>` : `<div class="soft">${empty}</div>`}
     ${sel ? `<div class="selbar tg-dup"><span>Вибрано: ${n}</span><button type="button" class="btn-yes" data-delsel${n ? '' : ' disabled'}>Видалити</button></div>` : ''}
+  </div>`;
+}
+
+/* ================= personal statistics =================
+   Per shift: printing time, idle time between a print end and the restart, the share of printing, credited cycles and parts.
+   Per restart: how long it took, only where "Завершити перезапуск" was pressed. Typical values are medians, not averages. */
+const LS_STATS = 'plan3d.stats.v1';
+const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const overlap = (a, b, lo, hi) => Math.max(0, Math.min(b, hi) - Math.max(a, lo));
+const statMin = m => { if (m == null || !Number.isFinite(m)) return '—'; m = Math.round(m * 2) / 2; return m < 60 ? String(m).replace('.', ',') + ' хв' : dur(m); };
+/* What already happened in one plan's shift, up to now. */
+function planStats(p, c, nowMin) {
+  const r = { print: 0, idle: 0, cycles: 0, parts: 0, restarts: [], total: 0 };
+  const lo = c.s, hi = Math.min(c.e, nowMin);
+  if (hi <= lo) return r;
+  const st = phaseAt(c, nowMin, true);
+  const stuck = st && st.phase === 'harvest' && st.over > 0 ? c.cycles.indexOf(st.x) : -1;   // restart not confirmed yet: nothing after it has started
+  const list = stuck >= 0 ? c.cycles.slice(0, stuck + 1) : c.cycles;
+  list.forEach((x, i) => {
+    r.print += overlap(x.start, x.end, lo, hi);
+    const nx = list[i + 1], restartEnd = nx ? nx.start : i === stuck ? nowMin : null;
+    if (restartEnd != null) r.idle += overlap(x.end, restartEnd, lo, hi);
+    if (!x.next && !x.creditNext && x.end <= nowMin) { r.cycles++; if (c.countParts) r.parts += x.job.parts * c.machines; }
+    if (nx && x.end >= lo && nx.start <= hi) { r.total++; if (x.kind === 'actual') r.restarts.push({ took: x.pause, norm: x.preset }); }
+  });
+  return r;
+}
+/* Shifts of the last `days` days, all plans of one shift added together. */
+function shiftStats(days) {
+  const now = Date.now(), from = now - days * 86400e3, map = new Map();
+  for (const pl of store.plans) {
+    let c;
+    try { c = compute(pl); } catch { continue; }
+    const t0 = at(pl.date, c.s), t1 = at(pl.date, c.e);
+    if (t0 > now || t1 < from) continue;
+    const key = `${pl.date}|${c.sh.key}|${c.s}|${c.e}`;
+    let g = map.get(key);
+    if (!g) map.set(key, g = { date: pl.date, sh: c.sh, s: c.s, e: c.e, t0, done: now >= t1, plans: 0, print: 0, idle: 0, cycles: 0, parts: 0, countParts: false, restarts: [], total: 0 });
+    const r = planStats(pl, c, nowMinFor(pl));
+    g.plans++; g.print += r.print; g.idle += r.idle; g.cycles += r.cycles; g.parts += r.parts; g.total += r.total;
+    g.countParts = g.countParts || c.countParts;
+    g.restarts.push(...r.restarts);
+  }
+  return [...map.values()].sort((a, b) => b.t0 - a.t0);
+}
+function statsSummary(groups) {
+  const done = groups.filter(g => g.done && g.print + g.idle > 0);
+  const rs = groups.flatMap(g => g.restarts), late = rs.filter(r => r.took > r.norm);
+  const withParts = done.filter(g => g.countParts);
+  return {
+    shifts: done.length,
+    print: median(done.map(g => g.print)),
+    idle: median(done.map(g => g.idle)),
+    util: median(done.map(g => g.print / (g.print + g.idle) * 100)),
+    cycles: median(done.map(g => g.cycles)),
+    parts: withParts.length ? median(withParts.map(g => g.parts)) : null,
+    restart: median(rs.map(r => r.took)),
+    norm: median(rs.map(r => r.norm)),
+    measured: rs.length, late: late.length,
+    lateBy: median(late.map(r => r.took - r.norm)),
+    total: groups.reduce((a, g) => a + g.total, 0)
+  };
+}
+const statTile = (k, v, s, cls, vcls) => `<div class="tile${cls ? ' ' + cls : ''}"><div class="k">${k}</div><div class="v${vcls ? ' ' + vcls : ''}">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+const utilOf = g => g.print + g.idle > 0 ? g.print / (g.print + g.idle) * 100 : 0;
+function renderStats() {
+  if (![7, 14].includes(state.statsDays)) { const d = lsGet(LS_STATS, 7); state.statsDays = [7, 14].includes(d) ? d : 7; }
+  const days = state.statsDays;
+  const groups = store.loading ? [] : shiftStats(days);
+  const S = statsSummary(groups), cur = groups.find(g => !g.done);
+  const seg = `<div class="seg" role="group" aria-label="Період">${[7, 14].map(d => `<button type="button" class="seg-b" data-days="${d}" aria-pressed="${d === days}">${d} днів</button>`).join('')}</div>`;
+  const head = `<div class="hist-head"><div class="hh"><h2>Статистика</h2><span class="store-note">Типові значення (медіана) за останні ${days} днів · тільки ваші плани</span></div>${seg}</div>`;
+  if (!groups.length) {
+    el.history.innerHTML = `<div class="hist st">${head}<div class="soft">${store.loading ? 'Завантажую історію з Telegram…' : 'Поки немає даних за цей період. Статистика зʼявиться, щойно почнуть друкуватися ваші плани.'}</div></div>`;
+    return;
+  }
+  const onTime = S.measured ? Math.round((S.measured - S.late) / S.measured * 100) : null;
+  const curHTML = cur ? (() => {
+    const rm = median(cur.restarts.map(r => r.took));
+    return `<section class="st-sec" aria-label="Поточна зміна"><h3>${shiftIcon(cur.sh.key)}Поточна зміна <small>з ${hhmm(cur.s)}, триває</small></h3><div class="tiles">
+      ${statTile('Друк', statMin(cur.print), `${cur.plans} ${plural(cur.plans, 'завдання', 'завдання', 'завдань')}`, 'st-now')}
+      ${statTile('Простій', statMin(cur.idle), 'між кінцем друку й перезапуском')}
+      ${statTile('Перезапуск', statMin(rm), cur.restarts.length ? `медіана · заміряно ${cur.restarts.length}` : 'ще не заміряно')}
+      ${statTile('Циклів у заліку', cur.cycles, `до ${hhmm(cur.e - CREDIT_GAP)}`)}
+    </div></section>`;
+  })() : '';
+  const shiftHTML = `<section class="st-sec" aria-label="Звичайна зміна"><h3>Звичайна зміна <small>${S.shifts ? `медіана за ${S.shifts} ${plural(S.shifts, 'завершену зміну', 'завершені зміни', 'завершених змін')}` : 'зʼявиться після першої завершеної зміни'}</small></h3><div class="tiles">
+      ${statTile('Друк', statMin(S.print), 'усі завдання зміни', 'accent')}
+      ${statTile('Простій', statMin(S.idle), 'між кінцем друку й перезапуском')}
+      ${statTile('Завантаженість', S.util == null ? '—' : Math.round(S.util) + '%', 'частка часу, коли йде друк')}
+      ${statTile('Циклів у заліку', S.cycles == null ? '—' : String(S.cycles).replace('.', ','), 'за зміну')}
+      ${S.parts != null ? statTile('Деталей', String(S.parts).replace('.', ','), 'за зміну') : ''}
+    </div></section>`;
+  const restartHTML = `<section class="st-sec" aria-label="Перезапуск"><h3>Перезапуск <small>${S.measured ? `заміряно ${S.measured} з ${S.total}` : 'ще не заміряно'}</small></h3><div class="tiles">
+      ${statTile('Тривалість', statMin(S.restart), S.measured ? `норма ${statMin(S.norm)}` : 'натискайте «Завершити перезапуск»', '', S.restart != null && S.norm != null ? (S.restart <= S.norm ? 'v-good' : 'v-warn') : '')}
+      ${statTile('Вчасно', onTime == null ? '—' : onTime + '%', S.measured ? `${S.measured - S.late} з ${S.measured} у межах норми` : '', '', onTime == null ? '' : onTime >= 80 ? 'v-good' : onTime >= 50 ? 'v-warn' : 'v-bad')}
+      ${statTile('Запізнення', S.lateBy == null ? '—' : '+' + statMin(S.lateBy), S.late ? `коли довше за норму (${S.late})` : 'жодного', '', S.lateBy == null ? '' : 'v-warn')}
+    </div></section>`;
+  const rows = groups.map(g => {
+    const u = utilOf(g), rm = median(g.restarts.map(r => r.took));
+    return `<li class="st-row"><div class="st-top"><span class="st-day">${shiftIcon(g.sh.key)}${fmtDate(g.date).slice(0, 5)} · ${hhmm(g.s)}–${hhmm(g.e)}</span><span class="st-util">${Math.round(u)}%</span></div>
+      <span class="st-bar" role="img" aria-label="Друк ${Math.round(u)}%, простій ${100 - Math.round(u)}%"><i class="p" style="width:${u.toFixed(1)}%"></i><i class="h" style="width:${(100 - u).toFixed(1)}%"></i></span>
+      <div class="st-nums"><span>Друк <b>${statMin(g.print)}</b></span><span>Простій <b>${statMin(g.idle)}</b></span><span>Циклів <b>${g.cycles}</b></span>${g.plans > 1 ? `<span>Завдань <b>${g.plans}</b></span>` : ''}${rm != null ? `<span>Перезапуск <b>${statMin(rm)}</b></span>` : ''}${g.done ? '' : '<span class="st-live">триває</span>'}</div></li>`;
+  }).join('');
+  el.history.innerHTML = `<div class="hist st">${head}${curHTML}${shiftHTML}${restartHTML}
+    <section class="st-sec" aria-label="По змінах"><h3>По змінах</h3><div class="st-legend"><span><i style="background:var(--green)"></i>друк</span><span><i style="background:var(--harvest)"></i>простій</span></div><ul class="st-list">${rows}</ul></section>
+    <p class="st-note">Медіана — значення посередині ряду: половина змін більша, половина менша, тож одна невдала зміна не перекошує картину. Простій рахується між кінцем друку і перезапуском. Тривалість перезапуску береться тільки там, де ви натискали «Завершити перезапуск». Плани зберігаються ${KEEP_DAYS} днів.</p>
   </div>`;
 }
 
@@ -1946,7 +2081,7 @@ function tick() {
     const d = new Date(), now = pad(d.getHours()) + ':' + pad(d.getMinutes());
     if (el.start.value !== now) { setStartNow(); syncAlignInfo(); render(); }
   }
-  if ((state.view === 'history' || state.view === 'tasks') && !el.history.hidden && !state.drag && !el.history.querySelector('.armed')) {
+  if ((state.view === 'history' || state.view === 'tasks' || state.view === 'stats') && !el.history.hidden && !state.drag && !el.history.querySelector('.armed')) {
     const m = Math.floor(Date.now() / 60000);
     if (m !== state.histMin) { state.histMin = m; renderHistory(); }
   }
@@ -2100,6 +2235,8 @@ el.history.addEventListener('keydown', e => {
   moveTask(id, idx + (e.key === 'ArrowUp' ? -1 : 1), pid => `[data-grip="${CSS.escape(pid)}"]`);
 });
 el.history.addEventListener('click', e => {
+  const days = e.target.closest('[data-days]');
+  if (days) { state.statsDays = Number(days.dataset.days); lsSet(LS_STATS, state.statsDays); renderHistory(); return; }
   if (e.target.closest('[data-clear]')) { askYesNo('Ви впевнені, що бажаєте очистити історію?', clearHistory); return; }
   if (e.target.closest('[data-select]')) { state.selecting = state.view; state.selected.clear(); state.reordering = false; render(); return; }
   if (e.target.closest('[data-reorder]')) { state.reordering = true; state.selecting = null; state.selected.clear(); render(); return; }
