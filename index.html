@@ -342,6 +342,17 @@ details.more .parts-box .row2{margin-top:0}
 .tool-btn svg{color:var(--accent-ink)}
 .hi.sel{grid-template-columns:minmax(0,1fr);padding-right:4px}
 .hi.ord{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:2px;position:relative}
+.hi-fix{grid-column:1/-1;appearance:none;display:flex;align-items:center;gap:12px;width:auto;min-height:52px;margin:0 0 4px 8px;padding:10px 14px;border-radius:12px;border:1px solid rgba(240,180,76,.55);background:rgba(240,180,76,.1);color:var(--text);font:700 15px var(--font-ui);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hi-fix.is-over{border-color:rgba(239,91,91,.6);background:rgba(239,91,91,.12)}
+.hi-fix.is-done{border-color:rgba(47,191,113,.55);background:rgba(47,191,113,.1)}
+.hi-fix-box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--harvest);display:grid;place-items:center}
+.hi-fix.is-over .hi-fix-box{border-color:#ff8a8a}
+.hi-fix.is-done .hi-fix-box{background:var(--green);border-color:var(--green);color:#08140d}
+.hi-fix-box svg{width:16px;height:16px}
+.hi-fix-t{flex:1;min-width:0}
+.hi-fix small{flex:none;font-size:13px;font-weight:700;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.hi-fix:active{transform:scale(.99)}
+.hi-fix:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .grip{appearance:none;border:0;background:none;color:var(--muted);width:36px;min-height:56px;padding:0;border-radius:10px;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .grip:hover,.grip:focus-visible{color:var(--text);background:var(--surface-2)}
 .hi.ord .hi-open{cursor:default;padding-left:2px;padding-right:2px}
@@ -1729,6 +1740,7 @@ function renderHistory() {
         <button type="button" class="hi-open" data-open="${esc(pl.id)}">${body}</button>
         <button type="button" class="iconbtn" data-edit="${esc(pl.id)}" aria-label="Редагувати план">${IC.edit}</button>
         <button type="button" class="iconbtn del" data-del="${esc(pl.id)}" aria-label="Видалити план">${IC.trash}</button>
+        ${kind === 'tasks' ? fixRow(pl, c) : ''}
       </li>`;
   }).join('');
   const n = state.selected.size;
@@ -1913,6 +1925,53 @@ function moveTask(id, to, focus) {
   });
 }
 function exitReorder() { state.reordering = false; render(); }
+/* Finishing a restart from the task list: one tap records it at the current minute, a second tap within 2 minutes takes it back. */
+const QUICK_UNDO_MS = 120000;
+const quickMap = () => state.quickFixes || (state.quickFixes = new Map());   // plan id → the restart just finished from the list
+function fixRow(p, c) {
+  const q = quickMap().get(p.id);
+  if (q && Date.now() < q.until) {
+    return `<button type="button" class="hi-fix is-done" data-qundo="${esc(p.id)}" aria-pressed="true"><span class="hi-fix-box">${IC.checkSm}</span><span class="hi-fix-t">Перезапуск №${q.n} завершено о ${hhmm(q.done)}</span><small>Скасувати</small></button>`;
+  }
+  const st = phaseAt(c, nowMinFor(p), true);
+  if (!st || st.phase !== 'harvest') return '';
+  return `<button type="button" class="hi-fix${st.over > 0 ? ' is-over' : ''}" data-qfix="${esc(p.id)}" aria-pressed="false"><span class="hi-fix-box" aria-hidden="true"></span><span class="hi-fix-t">Завершити перезапуск №${st.x.n}</span></button>`;
+}
+async function quickFix(id) {
+  if (state.qBusy) return;
+  const pl = store.plans.find(p => p.id === id);
+  if (!pl) return;
+  let c;
+  try { c = compute(pl); } catch { return; }
+  const nowMin = nowMinFor(pl), st = phaseAt(c, nowMin, true);
+  if (!st || st.phase !== 'harvest') { renderHistory(); return; }
+  const n = st.x.n, done = Math.round(nowMin);
+  const prev = Array.isArray(pl.fixes) ? pl.fixes : [];
+  const upd = Object.assign({}, pl, { fixes: prev.filter(f => f.n < n).concat({ n, done }), updatedAt: Date.now() });
+  state.qBusy = true;
+  quickMap().set(id, { n, done, prev, until: Date.now() + QUICK_UNDO_MS });
+  if (state.current && state.current.id === id) state.current = upd;
+  let ok = false;
+  try { ok = await savePlan(upd); } finally { state.qBusy = false; }
+  if (!ok) { quickMap().delete(id); renderHistory(); return; }
+  renderHistory();
+  if (typeof haptic === 'function') haptic('note', 'success');
+  const c2 = compute(upd), x = c2.cycles[n - 1], nx = c2.cycles[n];
+  if (x) toast(`Перезапуск №${n}: ${x.pause} хв (норма ${x.preset}).${nx ? ` Наступний цикл до ${hhmm(nx.end)}.` : ''}`);
+  setTimeout(() => { const q = quickMap().get(id); if (q && Date.now() >= q.until) { quickMap().delete(id); renderHistory(); } }, QUICK_UNDO_MS + 500);
+}
+async function quickUndo(id) {
+  const q = quickMap().get(id), pl = store.plans.find(p => p.id === id);
+  if (state.qBusy || !q || !pl) return;
+  quickMap().delete(id);
+  const upd = Object.assign({}, pl, { fixes: q.prev, updatedAt: Date.now() });
+  if (state.current && state.current.id === id) state.current = upd;
+  state.qBusy = true;
+  let ok = false;
+  try { ok = await savePlan(upd); } finally { state.qBusy = false; }
+  renderHistory();
+  if (ok) toast(`Перезапуск №${q.n} скасовано`);
+}
 /* Delete the given plans everywhere they are stored. */
 async function deletePlans(ids, opts = {}) {
   if (!ids.length) return false;
@@ -2237,6 +2296,10 @@ el.history.addEventListener('keydown', e => {
 el.history.addEventListener('click', e => {
   const days = e.target.closest('[data-days]');
   if (days) { state.statsDays = Number(days.dataset.days); lsSet(LS_STATS, state.statsDays); renderHistory(); return; }
+  const qf = e.target.closest('[data-qfix]');
+  if (qf) { quickFix(qf.dataset.qfix); return; }
+  const qu = e.target.closest('[data-qundo]');
+  if (qu) { quickUndo(qu.dataset.qundo); return; }
   if (e.target.closest('[data-clear]')) { askYesNo('Ви впевнені, що бажаєте очистити історію?', clearHistory); return; }
   if (e.target.closest('[data-select]')) { state.selecting = state.view; state.selected.clear(); state.reordering = false; render(); return; }
   if (e.target.closest('[data-reorder]')) { state.reordering = true; state.selecting = null; state.selected.clear(); render(); return; }
